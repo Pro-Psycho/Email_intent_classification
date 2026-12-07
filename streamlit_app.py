@@ -88,29 +88,111 @@ else:
 st.markdown(
     f"""
     <style>
-      .stApp {{ background: {page_bg}; color: {text_color}; }}
-      [data-testid="stSidebar"] {{ background: {sidebar_bg}; }}
+      @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+      :root {{
+        --ml-bg: {page_bg};
+        --ml-sidebar: {sidebar_bg};
+        --ml-card: {card_bg};
+        --ml-border: {card_border};
+        --ml-text: {text_color};
+        --ml-muted: {muted_color};
+        --ml-blue: #60A5FA;
+        --ml-violet: #A78BFA;
+      }}
+
+      html, body, [class*="css"] {{ font-family: 'DM Sans', sans-serif; }}
+      .stApp {{
+        background:
+          radial-gradient(ellipse at 12% 0%, rgba(59,130,246,.13), transparent 34%),
+          radial-gradient(ellipse at 88% 8%, rgba(139,92,246,.12), transparent 30%),
+          var(--ml-bg);
+        color: var(--ml-text);
+      }}
+      [data-testid="stHeader"] {{ background: transparent; }}
+      [data-testid="stSidebar"] {{
+        background: linear-gradient(180deg, {sidebar_bg} 0%, #0b1220 100%);
+        border-right: 1px solid rgba(148,163,184,.14);
+      }}
       [data-testid="stSidebar"] * {{ color: {text_color}; }}
-      .block-container {{ padding-top: 2rem; padding-bottom: 3rem; }}
-      .ml-brand {{ font-size: 1.55rem; font-weight: 800; letter-spacing: .02em; }}
-      .ml-subtitle {{ color: {muted_color}; font-size: .88rem; margin-top: -.35rem; }}
+      [data-testid="stSidebar"] .stRadio > div {{ gap: .42rem; }}
+      [data-testid="stSidebar"] .stRadio label {{
+        padding: .55rem .7rem;
+        border-radius: 10px;
+        transition: background .2s ease;
+      }}
+      [data-testid="stSidebar"] .stRadio label:hover {{
+        background: rgba(96,165,250,.12);
+      }}
+      .block-container {{ padding-top: 2rem; padding-bottom: 3.5rem; max-width: 1440px; }}
+      h1, h2, h3 {{ font-family: 'Space Grotesk', sans-serif !important; letter-spacing: -.035em; }}
+      h1 {{ font-size: clamp(2rem, 3vw, 2.8rem) !important; font-weight: 700 !important; }}
+      h2 {{ font-weight: 650 !important; }}
+      p, label {{ line-height: 1.65; }}
+      .ml-brand {{
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.45rem; font-weight: 700; letter-spacing: -.04em;
+        background: linear-gradient(100deg, #93C5FD, #C4B5FD);
+        -webkit-background-clip: text; background-clip: text; color: transparent !important;
+      }}
+      .ml-subtitle {{ color: #94A3B8; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; margin-top: .2rem; }}
+      .ml-hero {{
+        position: relative; overflow: hidden;
+        background: linear-gradient(115deg, rgba(30,64,175,.38), rgba(91,33,182,.30) 58%, rgba(15,23,42,.55));
+        border: 1px solid rgba(147,197,253,.24);
+        border-radius: 22px; padding: 1.65rem 1.8rem; margin: .2rem 0 1.6rem;
+        box-shadow: 0 18px 55px rgba(2,6,23,.20);
+      }}
+      .ml-hero:after {{
+        content: ''; position: absolute; width: 240px; height: 240px; right: -65px; top: -125px;
+        border-radius: 50%; background: rgba(167,139,250,.17); filter: blur(2px);
+      }}
+      .ml-eyebrow {{
+        color: #BFDBFE; font-size: .72rem; font-weight: 800; letter-spacing: .16em;
+        text-transform: uppercase; margin-bottom: .45rem;
+      }}
+      .ml-hero-title {{ font-family: 'Space Grotesk',sans-serif; font-size: clamp(1.55rem,2.7vw,2.25rem); font-weight: 700; color: #F8FAFC; letter-spacing: -.045em; }}
+      .ml-hero-copy {{ color: #CBD5E1; max-width: 760px; font-size: .94rem; margin-top: .35rem; }}
       .ml-card {{
-        background: {card_bg}; border: 1px solid {card_border};
-        border-radius: 14px; padding: 1.1rem 1.25rem; margin-bottom: .8rem;
+        background: linear-gradient(145deg, rgba(30,41,59,.88), rgba(15,23,42,.88));
+        border: 1px solid rgba(148,163,184,.19);
+        border-radius: 17px; padding: 1.15rem 1.25rem; margin-bottom: .85rem;
+        box-shadow: 0 10px 28px rgba(2,6,23,.13);
       }}
-      .ml-label {{ color: {muted_color}; font-size: .76rem; font-weight: 700; letter-spacing: .06em; }}
-      .ml-value {{ color: {text_color}; font-size: 1.8rem; font-weight: 800; margin-top: .2rem; }}
-      .ml-muted {{ color: {muted_color}; }}
+      .ml-label {{ color: #94A3B8; font-size: .70rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }}
+      .ml-value {{ color: #F8FAFC; font-family: 'Space Grotesk',sans-serif; font-size: 1.8rem; font-weight: 700; margin-top: .25rem; }}
+      .ml-muted {{ color: #94A3B8; }}
+      .ml-pill {{
+        display:inline-block; padding:.28rem .65rem; border-radius:999px;
+        border:1px solid rgba(96,165,250,.3); background:rgba(59,130,246,.12);
+        color:#BFDBFE; font-size:.72rem; font-weight:700; letter-spacing:.04em;
+      }}
       div[data-testid="stMetric"] {{
-        background: {card_bg}; border: 1px solid {card_border};
-        border-radius: 12px; padding: 1rem;
+        background: linear-gradient(145deg, rgba(30,41,59,.82), rgba(15,23,42,.88));
+        border: 1px solid rgba(148,163,184,.18); border-radius: 16px;
+        padding: 1rem 1.1rem; box-shadow: 0 10px 28px rgba(2,6,23,.12);
       }}
+      div[data-testid="stMetric"] label {{ color:#94A3B8 !important; font-weight:600; }}
+      div[data-testid="stMetric"] [data-testid="stMetricValue"] {{ font-family:'Space Grotesk',sans-serif; }}
       div.stButton > button, div.stFormSubmitButton > button {{
-        border-radius: 9px; font-weight: 700; min-height: 2.65rem;
+        border: 0; border-radius: 11px; font-weight: 800; min-height: 2.8rem;
+        background: linear-gradient(100deg, #2563EB, #7C3AED); color: white;
+        box-shadow: 0 8px 22px rgba(79,70,229,.24); transition: transform .18s ease, filter .18s ease;
       }}
-      .stTextInput input, .stTextArea textarea {{
-        border-radius: 9px;
+      div.stButton > button:hover, div.stFormSubmitButton > button:hover {{
+        filter: brightness(1.12); transform: translateY(-1px); color:white;
       }}
+      .stTextInput input, .stTextArea textarea, [data-baseweb="select"] > div {{
+        border-radius: 11px !important; border-color: rgba(148,163,184,.28) !important;
+        background: rgba(15,23,42,.42) !important;
+      }}
+      [data-testid="stDataFrame"], [data-testid="stTable"] {{
+        border: 1px solid rgba(148,163,184,.18); border-radius: 14px; overflow: hidden;
+      }}
+      hr {{ border-color: rgba(148,163,184,.16) !important; }}
+      .stProgress > div > div > div > div {{ background: linear-gradient(90deg,#3B82F6,#A78BFA); }}
+      .stAlert {{ border-radius: 12px; }}
+      footer {{ visibility: hidden; }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -120,7 +202,7 @@ st.markdown(
 # SIDEBAR NAVIGATION
 # ---------------------------------------------------------
 with st.sidebar:
-    st.markdown(f'<div class="ml-brand">✉ {APP_NAME.upper()}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="ml-brand">✉ {APP_NAME}</div>', unsafe_allow_html=True)
     st.markdown('<div class="ml-subtitle">AI Email Intelligence</div>', unsafe_allow_html=True)
     st.divider()
     st.caption("WORKSPACE")
@@ -131,7 +213,7 @@ with st.sidebar:
     )
     st.divider()
     model_status = "ONLINE" if MODEL_FILE.exists() else "NOT FOUND"
-    st.markdown(f"🟢 **MODEL {model_status}**")
+    st.markdown(f'<span class="ml-pill">● MODEL {model_status}</span>', unsafe_allow_html=True)
     st.caption(f"Version {APP_VERSION}")
 
 # ---------------------------------------------------------
@@ -158,8 +240,16 @@ def category_counts(records: list[dict]) -> pd.DataFrame:
 
 
 def page_header(title: str, description: str) -> None:
-    st.title(title)
-    st.caption(description)
+    st.markdown(
+        f"""
+        <section class="ml-hero">
+          <div class="ml-eyebrow">MAIL LOGIC &nbsp; / &nbsp; AI EMAIL INTELLIGENCE</div>
+          <div class="ml-hero-title">{title}</div>
+          <div class="ml-hero-copy">{description}</div>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 # =========================================================
@@ -171,6 +261,12 @@ if page == "Classifier":
         "Analyze email content and automatically identify its most likely intent.",
     )
 
+    st.markdown(
+        '<div class="ml-card"><span class="ml-pill">LIVE CLASSIFICATION</span>'
+        '<div style="font-size:1.05rem;font-weight:700;margin-top:.7rem;">Turn incoming messages into actionable intent signals.</div>'
+        '<div class="ml-muted" style="font-size:.88rem;margin-top:.25rem;">Add an email subject and body below. Your trained model will predict the most likely category.</div></div>',
+        unsafe_allow_html=True,
+    )
     st.subheader("Email Input")
     with st.form("classifier_form", clear_on_submit=False):
         subject = st.text_input(
