@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import html
 from datetime import datetime
 from pathlib import Path
 
@@ -19,7 +20,7 @@ HISTORY_FILE = RESULTS_DIR / "prediction_history.json"
 DATASET_FILE = BASE_DIR / "data" / "combined_dataset.csv"
 MODEL_FILE = BASE_DIR / "model" / "email_intent_svm.pkl"
 
-APP_NAME = "Mail Logic"
+APP_NAME = "MailSense AI"
 APP_VERSION = "1.0.0"
 
 CATEGORIES = [
@@ -297,24 +298,98 @@ if page == "Classifier":
                     top_predictions = result.get("top_predictions", [])
 
                     st.success("Classification completed successfully.")
-                    st.subheader("Classification Result")
-                    left, right = st.columns(2)
-                    with left:
-                        st.markdown(
-                            f'<div class="ml-card"><div class="ml-label">FINAL INTENT</div>'
-                            f'<div class="ml-value">{intent}</div></div>',
-                            unsafe_allow_html=True,
-                        )
-                    with right:
-                        st.markdown(
-                            f'<div class="ml-card"><div class="ml-label">MODEL CONFIDENCE</div>'
-                            f'<div class="ml-value">{confidence:.2f}%</div></div>',
-                            unsafe_allow_html=True,
-                        )
-                    st.progress(min(max(confidence / 100, 0.0), 1.0))
-                    st.markdown("**Top Predictions**")
-                    for rank, item in enumerate(top_predictions[:3], start=1):
-                        st.write(f"{rank}. **{item['intent']}** — {float(item['confidence']):.2f}%")
+
+                    # Category-specific visual identity for the primary prediction.
+                    category_visuals = {
+                        "Education": ("🎓", "#38BDF8", "rgba(14,165,233,.18)"),
+                        "Entertainment": ("🎬", "#F472B6", "rgba(236,72,153,.18)"),
+                        "Finance": ("💳", "#34D399", "rgba(16,185,129,.18)"),
+                        "General": ("✉️", "#A5B4FC", "rgba(99,102,241,.18)"),
+                        "Healthcare": ("🩺", "#FB7185", "rgba(244,63,94,.18)"),
+                        "Shopping": ("🛍️", "#FBBF24", "rgba(245,158,11,.18)"),
+                        "Technology": ("⚡", "#60A5FA", "rgba(59,130,246,.18)"),
+                        "Travel": ("✈️", "#2DD4BF", "rgba(20,184,166,.18)"),
+                    }
+                    category_icon, category_accent, category_glow = category_visuals.get(
+                        str(intent), ("✉️", "#A78BFA", "rgba(139,92,246,.18)")
+                    )
+                    safe_intent = html.escape(str(intent))
+                    confidence_value = min(max(confidence, 0.0), 100.0)
+
+                    st.markdown(
+                        f"""
+                        <style>
+                          .ml-result-wrap {{
+                            position:relative; overflow:hidden; padding:1.55rem 1.65rem;
+                            border-radius:22px; margin:.65rem 0 1.15rem;
+                            background:linear-gradient(125deg, rgba(15,23,42,.98), rgba(30,41,59,.94) 55%, rgba(49,46,129,.72));
+                            border:1px solid {category_accent}66;
+                            box-shadow:0 18px 48px rgba(2,6,23,.28), 0 0 35px {category_glow};
+                          }}
+                          .ml-result-wrap:after {{
+                            content:''; position:absolute; width:260px; height:260px; right:-75px; top:-130px;
+                            border-radius:50%; background:{category_glow}; filter:blur(8px);
+                          }}
+                          .ml-result-kicker {{ position:relative; z-index:1; color:#CBD5E1; font-size:.7rem; font-weight:800; letter-spacing:.17em; }}
+                          .ml-result-main {{ position:relative; z-index:1; display:flex; align-items:center; gap:1rem; margin-top:.7rem; }}
+                          .ml-result-icon {{
+                            width:68px; height:68px; flex:0 0 68px; display:flex; align-items:center; justify-content:center;
+                            border-radius:20px; font-size:2rem; background:{category_glow};
+                            border:1px solid {category_accent}88; box-shadow:0 0 25px {category_glow};
+                          }}
+                          .ml-result-category {{ color:#F8FAFC; font-family:'Space Grotesk',sans-serif; font-size:clamp(1.8rem,4vw,2.65rem); font-weight:700; letter-spacing:-.05em; line-height:1.1; }}
+                          .ml-result-caption {{ color:#CBD5E1; font-size:.86rem; margin-top:.35rem; }}
+                          .ml-result-foot {{ position:relative; z-index:1; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-top:1.25rem; padding-top:1rem; border-top:1px solid rgba(226,232,240,.15); }}
+                          .ml-result-stat-label {{ color:#94A3B8; font-size:.68rem; font-weight:800; letter-spacing:.12em; }}
+                          .ml-result-stat-value {{ color:#F8FAFC; font-family:'Space Grotesk',sans-serif; font-size:1.25rem; font-weight:700; margin-top:.12rem; }}
+                        </style>
+                        <div class="ml-result-wrap">
+                          <div class="ml-result-kicker">✦ &nbsp; AI CLASSIFICATION COMPLETE</div>
+                          <div class="ml-result-main">
+                            <div class="ml-result-icon">{category_icon}</div>
+                            <div>
+                              <div class="ml-result-category">{safe_intent}</div>
+                              <div class="ml-result-caption">Predicted email intent</div>
+                            </div>
+                          </div>
+                          <div class="ml-result-foot">
+                            <div><div class="ml-result-stat-label">MODEL CONFIDENCE</div>
+                              <div class="ml-result-stat-value">{confidence_value:.2f}%</div></div>
+                            <div><div class="ml-result-stat-label">CLASSIFICATION STATUS</div>
+                              <div class="ml-result-stat-value" style="color:{category_accent}">● Complete</div></div>
+                          </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+                    st.markdown("#### Confidence score")
+                    st.progress(confidence_value / 100)
+                    st.caption("Confidence is the model's estimated probability for its predicted category.")
+
+                    st.markdown("#### Other likely categories")
+                    if top_predictions:
+                        prediction_cols = st.columns(min(3, len(top_predictions[:3])))
+                        for rank, (column, item) in enumerate(
+                            zip(prediction_cols, top_predictions[:3]), start=1
+                        ):
+                            item_intent = html.escape(str(item.get("intent", "Unknown")))
+                            item_confidence = float(item.get("confidence", 0.0))
+                            item_icon = category_visuals.get(
+                                str(item.get("intent")), ("✉️", "#A78BFA", "rgba(139,92,246,.18)")
+                            )[0]
+                            with column:
+                                st.markdown(
+                                    f'<div class="ml-card" style="min-height:125px;">'
+                                    f'<div class="ml-label">#{rank} ALTERNATIVE</div>'
+                                    f'<div style="font-size:1.35rem;margin:.45rem 0;">{item_icon}</div>'
+                                    f'<div style="font-weight:800;font-size:1rem;">{item_intent}</div>'
+                                    f'<div style="color:#94A3B8;font-size:.84rem;margin-top:.3rem;">{item_confidence:.2f}% confidence</div>'
+                                    f'</div>',
+                                    unsafe_allow_html=True,
+                                )
+                    else:
+                        st.info("The prediction engine did not return alternative categories.")
 
                     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                     record = {
@@ -382,7 +457,27 @@ elif page == "History":
     )
 
     history = st.session_state.history
-    st.metric("Total saved predictions", len(history))
+    history_count_col, history_action_col = st.columns([3, 1])
+    with history_count_col:
+        st.metric("Total saved predictions", len(history))
+    with history_action_col:
+        st.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
+        if history and st.button("🗑️ Clear History", type="secondary", use_container_width=True):
+            st.session_state.confirm_clear_history = True
+
+    if st.session_state.get("confirm_clear_history", False):
+        st.warning("Are you sure? This will clear the saved prediction history shown in this application.")
+        confirm_col, cancel_col = st.columns(2)
+        with confirm_col:
+            if st.button("Yes, clear history", type="primary", use_container_width=True):
+                st.session_state.history = []
+                save_history([])
+                st.session_state.confirm_clear_history = False
+                st.rerun()
+        with cancel_col:
+            if st.button("Cancel", use_container_width=True):
+                st.session_state.confirm_clear_history = False
+                st.rerun()
 
     if not history:
         st.info("No classification history yet. Classify an email to see it here.")
@@ -476,3 +571,52 @@ elif page == "Settings":
     st.write(f"**Name:** {APP_NAME}")
     st.write(f"**Version:** {APP_VERSION}")
     st.write(f"**Supported categories:** {len(CATEGORIES)}")
+
+
+# ---------------------------------------------------------
+# GLOBAL FOOTER — SHOWN ON ALL PAGES
+# ---------------------------------------------------------
+st.markdown(
+    """
+    <style>
+      .mailsense-footer {
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 3.25rem;
+        padding: 1.35rem 1rem .65rem;
+        border-top: 1px solid rgba(148, 163, 184, .28);
+        text-align: center;
+        color: #AAB7C8;
+        font-family: 'DM Sans', sans-serif;
+        font-size: .78rem;
+        line-height: 1.9;
+        letter-spacing: .015em;
+        display: block;
+        clear: both;
+      }
+      .mailsense-footer .copyright {
+        color: #AAB7C8;
+        font-weight: 600;
+        display: block;
+      }
+      .mailsense-footer .credit {
+        color: #94A3B8;
+        font-weight: 400;
+        display: block;
+      }
+      @media (max-width: 640px) {
+        .mailsense-footer {
+          margin-top: 2.25rem;
+          padding: 1.05rem .5rem .45rem;
+          font-size: .72rem;
+          line-height: 1.8;
+        }
+      }
+    </style>
+    <div class="mailsense-footer">
+      <div class="copyright">© 2026 MailSense AI. All Rights Reserved.</div>
+      <div class="credit">Designed &amp; Developed by Utsav Dhobi.</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
